@@ -1,0 +1,126 @@
+// Module 8 - Exercise 1 - Merge Pseudocode
+// Student: Steven Francis
+// SDEV120 Computing Logic
+// Programming Logic and Design, 10th edition, Chapter 7, Programming Exercise 2
+//
+// Purpose
+//    Geraldine's Landscaping Service and Gerald's Landscaping Service have merged
+//    their businesses and need one customer file. This program merges the two
+//    customer files into a single file that stays in customer number order.
+//
+// Input files (one record per line, four comma separated fields, no header row)
+//    Geraldines Businesses.csv
+//    Geralds Businesses.csv
+//
+//    Field 1   customer number                  num      (sort key)
+//    Field 2   customer last name               string
+//    Field 3   customer address (city)          string
+//    Field 4   property area in square feet     num
+//
+// Output file
+//    Module 8 - Exercise 1 - Merged Customers - Steven Francis.csv
+//    (same four fields in the same layout as the input files)
+//
+// Assumptions
+//    1. Both input files are already sorted in ascending customer number order.
+//       (Verified against the sample files: 1598, 2578, 6548, 9853, 9856 and
+//       4891, 4978, 5144, 8949, 9841.)
+//    2. No customer number appears in both files.
+//    3. Customer numbers are at most four digits, so HIGH_VALUE (99999) is
+//       larger than any real customer number.
+//
+// How the merge works
+//    The program keeps one record from each file in memory at a time. It writes
+//    whichever record has the lower customer number and then reads the next
+//    record from that same file. When a file reaches end of file, its customer
+//    number is set to HIGH_VALUE, so every remaining record in the other file is
+//    always lower and gets written next. The loop ends when both customer
+//    numbers equal HIGH_VALUE.
+
+
+start
+   Declarations
+      // current record from Geraldine's file
+      num geraldineNumber
+      string geraldineName
+      string geraldineAddress
+      num geraldineArea
+      // current record from Gerald's file
+      num geraldNumber
+      string geraldName
+      string geraldAddress
+      num geraldArea
+      // loop control and sentinel
+      string bothAtEof = "N"
+      num HIGH_VALUE = 99999
+      // files
+      InputFile geraldineFile
+      InputFile geraldFile
+      OutputFile mergedFile
+   getReady()
+   while bothAtEof = "N"
+      mergeRecords()
+   endwhile
+   finishUp()
+stop
+
+
+// Opens all three files and reads the first record from each input file
+getReady()
+   open geraldineFile "Geraldines Businesses.csv"
+   open geraldFile "Geralds Businesses.csv"
+   open mergedFile "Module 8 - Exercise 1 - Merged Customers - Steven Francis.csv"
+   readGeraldine()
+   readGerald()
+   checkEnd()
+return
+
+
+// Reads the next record from Geraldine's file
+// At end of file, the customer number is set to HIGH_VALUE
+readGeraldine()
+   input geraldineNumber, geraldineName, geraldineAddress, geraldineArea from geraldineFile
+   if eof then
+      geraldineNumber = HIGH_VALUE
+   endif
+return
+
+
+// Reads the next record from Gerald's file
+// At end of file, the customer number is set to HIGH_VALUE
+readGerald()
+   input geraldNumber, geraldName, geraldAddress, geraldArea from geraldFile
+   if eof then
+      geraldNumber = HIGH_VALUE
+   endif
+return
+
+
+// Sets bothAtEof to "Y" once both files are finished
+checkEnd()
+   if geraldineNumber = HIGH_VALUE AND geraldNumber = HIGH_VALUE then
+      bothAtEof = "Y"
+   endif
+return
+
+
+// Writes the record with the lower customer number, then replaces it with
+// the next record from the same file
+mergeRecords()
+   if geraldineNumber < geraldNumber then
+      output geraldineNumber, geraldineName, geraldineAddress, geraldineArea to mergedFile
+      readGeraldine()
+   else
+      output geraldNumber, geraldName, geraldAddress, geraldArea to mergedFile
+      readGerald()
+   endif
+   checkEnd()
+return
+
+
+// Closes all three files so the merged file is saved completely
+finishUp()
+   close geraldineFile
+   close geraldFile
+   close mergedFile
+return

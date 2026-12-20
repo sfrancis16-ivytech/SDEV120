@@ -1,0 +1,97 @@
+// DEBUG07-02 (corrected)
+// Student: Steven Francis
+// SDEV120 Computing Logic, Module 8, Exercise 2
+//
+// The two senior class homerooms at Littleville High School
+// are having a fundraising drive for the prom. Each time a student
+// solicits a contribution, a record is created with the
+// student's name and the value. Two files have been created for
+// Homeroom A and Homeroom B. Each file is sorted in contribution
+// value order from highest to lowest. This program merges the two files.
+//
+// Corrections made
+//    1. Declarations: mergedFile was declared as an InputFile. The program
+//       writes to it, so it is now an OutputFile.
+//    2. The files are sorted from highest to lowest, so the end of file
+//       sentinel has to be lower than any real contribution, not higher.
+//       HIGH_VALUE = 999999 would have been written to the merged file as if
+//       it were the largest contribution. Replaced it with LOW_VALUE = -1 in
+//       the declarations, readA(), readB(), and checkBoth().
+//    3. detailLoop(): the branches wrote a record from one room but read the
+//       next record from the other room. Each branch now writes the larger
+//       value and reads the next record from that same room, which keeps the
+//       merged file in highest to lowest order.
+//    4. detailLoop() never called checkBoth(), so bothFilesDone never changed
+//       and the loop could not end. Added checkBoth() at the end of detailLoop().
+//    5. allDone(): close mergeFile corrected to close mergedFile.
+//    6. Removed trailing spaces and made indentation consistent (3 spaces).
+
+start
+   Declarations
+      string roomAName
+      num roomAValue
+      string roomBName
+      num roomBValue
+      string bothFilesDone = "N"
+      num LOW_VALUE = -1
+      InputFile roomAFile
+      InputFile roomBFile
+      OutputFile mergedFile
+   getReady()
+   while bothFilesDone = "N"
+      detailLoop()
+   endwhile
+   allDone()
+stop
+
+// Opens the files and reads the first record from each homeroom
+getReady()
+   open roomAFile "roomAFile.dat"
+   open roomBFile "roomBFile.dat"
+   open mergedFile "mergedFile.dat"
+   readA()
+   readB()
+   checkBoth()
+return
+
+// Reads the next Homeroom A record; at end of file the value becomes LOW_VALUE
+readA()
+   input roomAName, roomAValue from roomAFile
+   if eof then
+      roomAValue = LOW_VALUE
+   endif
+return
+
+// Reads the next Homeroom B record; at end of file the value becomes LOW_VALUE
+readB()
+   input roomBName, roomBValue from roomBFile
+   if eof then
+      roomBValue = LOW_VALUE
+   endif
+return
+
+// Sets bothFilesDone to "Y" once both files are finished
+checkBoth()
+   if roomAValue = LOW_VALUE AND roomBValue = LOW_VALUE then
+      bothFilesDone = "Y"
+   endif
+return
+
+// Writes the larger contribution, then reads the next record from that room
+detailLoop()
+   if roomAValue > roomBValue then
+      output roomAName, roomAValue to mergedFile
+      readA()
+   else
+      output roomBName, roomBValue to mergedFile
+      readB()
+   endif
+   checkBoth()
+return
+
+// Closes all files
+allDone()
+   close roomAFile
+   close roomBFile
+   close mergedFile
+return

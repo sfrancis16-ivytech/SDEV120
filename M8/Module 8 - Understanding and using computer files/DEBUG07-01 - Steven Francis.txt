@@ -1,0 +1,99 @@
+// DEBUG07-01 (corrected)
+// Student: Steven Francis
+// SDEV120 Computing Logic, Module 8, Exercise 2
+//
+// Each time a salesperson sells a car at the
+// Pardeeville New and Used Auto Dealership,
+// a record is created containing the salesperson's
+// name and the amount of the sale.
+// Sales of new and used cars are kept in separate files,
+// sorted by salesperson name.
+// Management has requested a merged file so that
+// all of a salesperson's sales (both new and used cars)
+// are displayed together. The following code is intended
+// to merge the files.
+//
+// Corrections made
+//    1. Replaced the curly apostrophes in the comments with standard ones.
+//    2. Comment said the files are sorted by salesperson ID number. The records
+//       hold no ID field and the program compares names, so the files must be
+//       sorted by salesperson name. The comment now says so.
+//    3. Declarations: OutputFile allsales renamed to allSales to match the
+//       name used in getReady(), detailLoop(), and finish().
+//    4. Main loop: while bothAtEof = "Y" never ran because bothAtEof starts
+//       as "N". Changed to while bothAtEof = "N".
+//    5. getReady(): after reading newSales, the eof check set usedSalesperson
+//       instead of newSalesperson. Fixed.
+//    6. getReady(): misspelled variable usedsalesPerson corrected to
+//       usedSalesperson.
+//    7. detailLoop(): each branch wrote a record from one file but read the
+//       next record from the other file. Each branch now reads from the same
+//       file it just wrote from, and the eof check sets that file's name.
+//    8. Removed trailing spaces and made indentation consistent (3 spaces).
+
+start
+   Declarations
+      string newSalesperson
+      num newAmount
+      string usedSalesperson
+      num usedAmount
+      string bothAtEof = "N"
+      string HIGH_NAME = "ZZZZZ"
+      InputFile newSales
+      InputFile usedSales
+      OutputFile allSales
+   getReady()
+   while bothAtEof = "N"
+      detailLoop()
+   endwhile
+   finish()
+stop
+
+// Opens the files and reads the first record from each input file
+getReady()
+   open newSales "NewSales.dat"
+   open usedSales "UsedSales.dat"
+   open allSales "AllSales.dat"
+
+   input newSalesperson, newAmount from newSales
+   if eof then
+      newSalesperson = HIGH_NAME
+   endif
+
+   input usedSalesperson, usedAmount from usedSales
+   if eof then
+      usedSalesperson = HIGH_NAME
+   endif
+
+   if newSalesperson = HIGH_NAME AND usedSalesperson = HIGH_NAME then
+      bothAtEof = "Y"
+   endif
+return
+
+// Writes the record that comes first alphabetically, then reads the next
+// record from that same file
+detailLoop()
+   if newSalesperson > usedSalesperson then
+      output usedSalesperson, usedAmount to allSales
+      input usedSalesperson, usedAmount from usedSales
+      if eof then
+         usedSalesperson = HIGH_NAME
+      endif
+   else
+      output newSalesperson, newAmount to allSales
+      input newSalesperson, newAmount from newSales
+      if eof then
+         newSalesperson = HIGH_NAME
+      endif
+   endif
+   if newSalesperson = HIGH_NAME AND usedSalesperson = HIGH_NAME then
+      bothAtEof = "Y"
+   endif
+return
+
+// Closes all files
+finish()
+   close newSales
+   close usedSales
+   close allSales
+return
